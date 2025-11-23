@@ -1,0 +1,601 @@
+                            
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Social Connect App</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+   
+    <div id="view-loading" class="flex items-center justify-center min-h-screen">
+        <div class="text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto mb-4"></div>
+            <p class="text-teal-700 font-medium">your Data is being checking...</p>
+        </div>
+    </div>
+
+    <!-- 2. Auth View (Signup/Login) -->
+    <div id="view-auth" class="hidden flex items-center justify-center min-h-screen">
+        <div class="bg-white shadow-xl rounded-xl p-8 w-full max-w-md border border-teal-200">
+            <h2 id="authTitle" class="text-3xl font-extrabold text-teal-700 text-center mb-8">Social Connect se Judein</h2>
+            <p class="text-sm text-center text-red-500 mb-4 font-medium p-2 border border-red-200 rounded-lg">
+                ⚠️ you are using local Storage your data only use in this app
+            </p>
+            <div class="space-y-4">
+                <div>
+                    <label for="auth-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" id="auth-email" name="email" required
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150" placeholder="e.g., user@example.com" />
+                </div>
+                <div>
+                    <label id="authPasswordLabel" for="auth-password" class="block text-sm font-medium text-gray-700">Password should be (Min 6 Chars)</label>
+                    <input type="password" id="auth-password" name="password" required
+                        class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-teal-500 focus:border-teal-500 transition duration-150" placeholder="••••••••" />
+                </div>
+                <button onclick="handleAuth()" type="button" id="authButton"
+                    class="w-full bg-teal-600 text-white py-3 px-4 rounded-lg font-semibold hover:bg-teal-700 transition duration-200 shadow-md">
+                    Sign Up Karein
+                </button>
+            </div>
+            <p id="authToggleContainer" class="mt-6 text-center text-sm text-gray-600">
+                Pehle se account hai? <a href="#" onclick="toggleAuthMode('login'); return false;" class="text-teal-600 hover:underline font-semibold">Login karein</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- 3. Feed View (Social Media Functionality) -->
+    <div id="view-feed" class="hidden min-h-screen">
+        <!-- Header -->
+        <header class="bg-white shadow-md sticky top-0 z-10">
+            <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-teal-600">Social Feed</h1>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700 text-sm font-medium">Welcome, <span id="userDisplayName" class="text-teal-600 font-semibold"></span>!</span>
+                    <button class="bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 transition" onclick="logout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-6xl mx-auto mt-8 p-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                
+                <!-- Posts Section -->
+                <section class="md:col-span-2 space-y-4">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">Home Feed (Local Data)</h2>
+                    <div id="postContainer" class="space-y-4">
+                        <!-- Posts will be injected here by renderPosts() -->
+                        <p class="text-gray-500 text-center">Posts is loading...</p>
+                    </div>
+                </section>
+
+                <!-- New Post Form -->
+                <aside class="sticky top-20 h-max">
+                    <div class="bg-white p-6 rounded-xl shadow-lg border border-teal-100">
+                        <h2 class="text-xl font-semibold text-gray-700 mb-4">Create new Post</h2>
+                        
+                        <!-- Textarea for post content -->
+                        <textarea id="postText" class="w-full border p-3 rounded-lg mb-3 resize-none focus:ring-teal-500 focus:border-teal-500 transition duration-150" rows="5" placeholder="Aapke mann mein kya hai?"></textarea>
+                        
+                        <!-- NEW: Image Link Input -->
+                        <input type="url" id="postImageURL" class="w-full border p-3 rounded-lg mb-0 focus:ring-teal-500 focus:border-teal-500 transition duration-150" placeholder="Picture link (URL) yahan daalein" />
+                        <p class="text-xs text-gray-500 mb-3 ml-1">Tip: URL 'https://' se shuru hona chahiye aur publicly accessible hona chahiye.</p>
+
+                        <!-- Emoji and Post Buttons -->
+                        <div class="relative">
+                            <div class="flex space-x-3 mb-4">
+                                <!-- NEW: Emoji Button -->
+                                <button onclick="toggleEmojiPicker()" type="button" id="emojiButton"
+                                    class="bg-yellow-400 text-gray-800 p-2.5 rounded-lg font-semibold hover:bg-yellow-500 transition duration-200 shadow-md flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </button>
+                                <!-- Post Button -->
+                                <button onclick="createPost()" class="bg-teal-600 text-white py-2.5 px-4 rounded-lg font-semibold w-full hover:bg-teal-700 transition duration-200 shadow-md">
+                                    Post Karein
+                                </button>
+                            </div>
+ <script type="module">
+        // --- LOCAL STORAGE KEY DEFINITIONS ---
+        const STORAGE_KEY_USERS = 'social_app_users';
+        const STORAGE_KEY_POSTS = 'social_app_posts';
+        const STORAGE_KEY_CURRENT_USER = 'social_app_current_user';
+
+        // --- LOCAL STORAGE UTILITY FUNCTIONS ---
+        
+        /** Retrieves all registered user accounts from Local Storage. */
+        function getStoredUsers() {
+            try {
+                const usersJson = localStorage.getItem(STORAGE_KEY_USERS);
+                return usersJson ? JSON.parse(usersJson) : {}; // Stores users as { email: { password, uid } }
+            } catch (e) {
+                console.error("Error reading users from local storage:", e);
+                return {};
+            }
+        }
+
+        /** Saves the updated user accounts object to Local Storage. */
+        function saveUsers(users) {
+            try {
+                localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+            } catch (e) {
+                console.error("Error saving users to local storage:", e);
+            }
+        }
+        
+        /** Retrieves all posts from Local Storage. */
+        function getStoredPosts() {
+            try {
+                const postsJson = localStorage.getItem(STORAGE_KEY_POSTS);
+                // Posts are stored as an array of objects
+                const posts = postsJson ? JSON.parse(postsJson) : [];
+                // Sort the posts by timestamp (newest first)
+                return posts.sort((a, b) => b.timestamp - a.timestamp);
+            } catch (e) {
+                console.error("Error reading posts from local storage:", e);
+                return [];
+            }
+        }
+
+        /** Saves the posts array to Local Storage. */
+        function savePosts(posts) {
+            try {
+                localStorage.setItem(STORAGE_KEY_POSTS, JSON.stringify(posts));
+            } catch (e) {
+                console.error("Error saving posts to local storage:", e);
+            }
+        }
+
+        // --- STATE MANAGEMENT ---
+        
+        const state = {
+            view: 'loading',
+            authMode: 'signup', // 'signup' or 'login'
+            user: null, // Holds the current user object
+            posts: []
+        };
+        
+        // --- DOM Elements ---
+        const viewLoading = document.getElementById('view-loading');
+        const viewAuth = document.getElementById('view-auth');
+        const viewFeed = document.getElementById('view-feed');
+        const postContainer = document.getElementById('postContainer');
+        const postTextarea = document.getElementById('postText');
+        const postImageURL = document.getElementById('postImageURL'); // New Image Input
+        const emojiPickerContainer = document.getElementById('emojiPickerContainer'); // New Emoji Container
+        const emailInput = document.getElementById('auth-email');
+        const passwordInput = document.getElementById('auth-password');
+        const userDisplayName = document.getElementById('userDisplayName');
+        const authTitle = document.getElementById('authTitle');
+        const authButton = document.getElementById('authButton');
+        const authPasswordLabel = document.getElementById('authPasswordLabel');
+        const authToggleContainer = document.getElementById('authToggleContainer');
+
+        // Fixed list of Emojis for the picker
+        const EMOJI_LIST = ['😊', '😂', '😍', '👍', '🙏', '🔥', '🚀', '🍔', '🍕', '🌍'];
+
+
+        // Function to update the view
+        function updateView() {
+            viewLoading.classList.add('hidden');
+            viewAuth.classList.add('hidden');
+            viewFeed.classList.add('hidden');
+
+            if (state.view === 'loading') {
+                viewLoading.classList.remove('hidden');
+            } else if (state.view === 'signup' || state.view === 'login') {
+                viewAuth.classList.remove('hidden');
+                toggleAuthMode(state.authMode, true);
+            } else if (state.view === 'feed') {
+                viewFeed.classList.remove('hidden');
+                // Update user display name upon entering feed
+                if (state.user && state.user.email) {
+                    userDisplayName.textContent = state.user.email.split('@')[0];
+                }
+            }
+        }
+
+        // Function to toggle between Signup and Login modes
+        window.toggleAuthMode = function(mode = null, initial = false) {
+            if (mode) {
+                state.authMode = mode;
+            } else {
+                state.authMode = state.authMode === 'signup' ? 'login' : 'signup';
+            }
+            
+            authTitle.textContent = state.authMode === 'signup' ? 'Social Connect se Judein' : 'Wapas Swagat hai!';
+            authButton.textContent = state.authMode === 'signup' ? 'Sign Up Karein' : 'Login Karein';
+            authPasswordLabel.textContent = state.authMode === 'signup' ? 'Password Banayein (Min 6 Chars)' : 'Password';
+            authToggleContainer.innerHTML = 
+                state.authMode === 'signup' ? 
+                'Pehle se account hai? <a href="#" onclick="toggleAuthMode(\'login\'); return false;" class="text-teal-600 hover:underline font-semibold">Login karein</a>' : 
+                'Account nahi hai? <a href="#" onclick="toggleAuthMode(\'signup\'); return false;" class="text-teal-600 hover:underline font-semibold">Sign Up karein</a>';
+        };
+
+
+        // --- Authentication/Initialization Logic (using Local Storage) ---
+
+        function checkCurrentUser() {
+            try {
+                const userJson = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
+                if (userJson) {
+                    state.user = JSON.parse(userJson);
+                    state.view = 'feed';
+                    loadPostsAndRender(); // Load data for the authenticated user
+                } else {
+                    state.user = null;
+                    state.view = 'signup';
+                }
+            } catch (e) {
+                 console.error("Error checking current user in local storage:", e);
+                 state.view = 'signup';
+            }
+            updateView();
+        }
+        
+        // Initial check on load
+        checkCurrentUser();
+
+        // --- Combined Auth Function (Signup and Login) ---
+        window.handleAuth = async () => {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            
+            // Client-side Validation 
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                alertModal("Email ka format galat hai!", "error");
+                return;
+            }
+            if (password.length < 6) { 
+                alertModal("Password kam se kam 6 aksharon ka hona chahiye!", "error");
+                return;
+            }
+
+            const storedUsers = getStoredUsers();
+
+            if (state.authMode === 'signup') {
+                if (storedUsers[email]) {
+                    alertModal("Yeh email pehle se registered hai. Kripya Login karein.", "error");
+                    toggleAuthMode('login');
+                    return;
+                }
+                
+                // Create new user object (simplified local storage structure)
+                const newUser = { 
+                    email: email, 
+                    password: password, // WARNING: Storing password in plain text is highly insecure.
+                    uid: `local_${crypto.randomUUID()}`
+                };
+                
+                storedUsers[email] = newUser;
+                saveUsers(storedUsers);
+                
+                // Automatically log in the new user
+                localStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(newUser));
+                state.user = newUser;
+                
+                alertModal("Sign Up safal raha! Aapko feed par bheja jaa raha hai.", "success"); 
+                state.view = 'feed';
+                loadPostsAndRender();
+            
+            } else { // Login mode
+                const user = storedUsers[email];
+
+                if (!user || user.password !== password) {
+                    alertModal("Login safal nahi hua: Galat email ya password.", "error");
+                    return;
+                }
+                
+                // Login successful
+                localStorage.setItem(STORAGE_KEY_CURRENT_USER, JSON.stringify(user));
+                state.user = user;
+
+                alertModal("Login safal raha! Aapko feed par bheja jaa raha hai.", "success");
+                state.view = 'feed';
+                loadPostsAndRender();
+            }
+            
+            // Clear inputs after successful auth
+            emailInput.value = '';
+            passwordInput.value = '';
+            updateView();
+        };
+
+        window.signup = window.handleAuth; // Keep the global function link
+
+        // --- Feed Logic (Local Storage) ---
+
+        /** Loads posts from Local Storage, updates state, and renders. */
+        function loadPostsAndRender() {
+            state.posts = getStoredPosts();
+            renderPosts();
+        }
+        
+        // Function to create a new post
+        window.createPost = function() {
+            const content = postTextarea.value.trim();
+            const imageURL = postImageURL.value.trim(); // Capture new image URL input
+            
+            if (content === "" && imageURL === "") {
+                alertModal("Post karne se pehle kuch likhein ya image link daalein!", "warning");
+                return;
+            }
+
+            if (!state.user) {
+                alertModal("Post karne ke liye pehle Login karein.", "error");
+                return;
+            }
+            
+            // Create new post object (Added likes and likedBy array)
+            const newPost = {
+                id: crypto.randomUUID(),
+                content: content,
+                imageURL: imageURL || null, // Save image URL
+                authorId: state.user.uid,
+                authorName: state.user.email.split('@')[0],
+                timestamp: new Date().getTime(), // Client-side timestamp
+                likes: 0, // NEW: Like counter initialized
+                likedBy: [] // NEW: Array of user UIDs who liked this post
+            };
+
+            // Add post to the array and save
+            const currentPosts = getStoredPosts();
+            currentPosts.push(newPost);
+            savePosts(currentPosts); // Save and overwrite
+
+            postTextarea.value = '';
+            postImageURL.value = ''; // Clear image input
+            
+            // Hide emoji picker if open
+            if (!emojiPickerContainer.classList.contains('hidden')) {
+                toggleEmojiPicker();
+            }
+
+            loadPostsAndRender(); // Reload and re-render the list
+        };
+        
+        /** Deletes a post based on its ID. */
+        window.deletePost = function(postId) {
+            if (!state.user) {
+                alertModal("Aapko pehle Login karna hoga.", "error");
+                return;
+            }
+            
+            const currentPosts = getStoredPosts();
+            
+            // Find the post to check ownership
+            const postToDelete = currentPosts.find(p => p.id === postId);
+            
+            if (!postToDelete || postToDelete.authorId !== state.user.uid) {
+                alertModal("Aapke paas is post ko delete karne ki anumati nahi hai.", "error");
+                return;
+            }
+
+            // Filter out the post to delete
+            const updatedPosts = currentPosts.filter(p => p.id !== postId);
+            
+            savePosts(updatedPosts);
+            alertModal("Post safaltapoorvak delete ho gaya.", "success");
+            loadPostsAndRender(); // Reload and re-render the list
+        };
+
+        /** Toggles the like status of a post by the current user. */
+        window.toggleLike = function(postId) {
+            if (!state.user) {
+                alertModal("Like karne ke liye pehle Login karein.", "error");
+                return;
+            }
+            
+            const userId = state.user.uid;
+            const currentPosts = getStoredPosts();
+            let postFound = false;
+
+            const updatedPosts = currentPosts.map(post => {
+                if (post.id === postId) {
+                    postFound = true;
+                    // Ensure likedBy is an array and likes is a number
+                    if (!Array.isArray(post.likedBy)) post.likedBy = [];
+                    if (typeof post.likes !== 'number') post.likes = 0;
+
+                    const hasLiked = post.likedBy.includes(userId);
+                    
+                    if (hasLiked) {
+                        // Unlike: remove user ID and decrease count
+                        post.likedBy = post.likedBy.filter(id => id !== userId);
+                        post.likes = Math.max(0, post.likes - 1);
+                        alertModal("Unlike kiya.", "info");
+                    } else {
+                        // Like: add user ID and increase count
+                        post.likedBy.push(userId);
+                        post.likes = post.likes + 1;
+                        alertModal("Like safal raha! ❤️", "success");
+                    }
+                }
+                return post;
+            });
+            
+            if (postFound) {
+                savePosts(updatedPosts);
+                loadPostsAndRender(); // Reload and re-render the list to update the heart icon and count
+            } else {
+                 alertModal("Post nahi mila.", "error");
+            }
+        };
+
+
+        // Function to render posts to the HTML
+        function renderPosts() {
+            postContainer.innerHTML = '';
+            const currentUserId = state.user ? state.user.uid : null;
+
+            if (state.posts.length === 0) {
+                 postContainer.innerHTML = '<p class="text-gray-500 text-center py-8 border rounded-lg bg-white">Abhi koi post nahi hai! Sabse pehle aap share karein.</p>';
+                 return;
+            }
+            
+            // The posts array is already sorted by getStoredPosts
+            state.posts.forEach((post) => {
+                const postElement = document.createElement('div');
+                postElement.className = 'border p-4 rounded-lg bg-white shadow hover:shadow-md transition duration-150';
+                
+                // Format timestamp
+                const date = new Date(post.timestamp).toLocaleString();
+                
+                // Check if the current user is the author
+                const isAuthor = currentUserId && post.authorId === currentUserId;
+                
+                // Delete Button HTML
+                const deleteButtonHtml = isAuthor ? `
+                    <button onclick="deletePost('${post.id}')" class="text-xs text-red-500 hover:text-red-700 font-medium ml-4 transition">
+                        Delete Karein
+                    </button>` : '';
+
+                // Like Status
+                const likedByCurrentUser = currentUserId && post.likedBy && post.likedBy.includes(currentUserId);
+                const likeEmoji = likedByCurrentUser ? '❤️' : '🤍'; // Filled heart if liked, outline heart otherwise
+                const likeCount = post.likes || 0;
+
+
+                // Conditional image rendering and basic error handling for images
+                const imageHtml = post.imageURL ? `
+                    <div class="mb-3 rounded-lg overflow-hidden border border-gray-100">
+                        <img src="${post.imageURL}" 
+                             alt="Post Image" 
+                             class="w-full h-auto object-cover"
+                             onerror="this.onerror=null; this.src='https://placehold.co/600x400/CCCCCC/333333?text=Image+Not+Found+or+Private';"
+                        >
+                    </div>` : '';
+
+                postElement.innerHTML = `
+                    ${imageHtml}
+                    <p class="text-gray-800 text-base mb-2 whitespace-pre-wrap">${post.content}</p>
+                    <div class="flex justify-between items-center mt-3 text-xs text-gray-500 border-t pt-2">
+                        <div class="flex items-center">
+                            <!-- Like Button (Emoji) -->
+                            <button onclick="toggleLike('${post.id}')" class="text-xl hover:scale-110 transition duration-150 mr-2 disabled:opacity-50" ${!currentUserId ? 'disabled' : ''}>
+                                ${likeEmoji}
+                            </button>
+                            <!-- Like Counter -->
+                            <span class="text-sm font-semibold text-gray-700">${likeCount} Likes</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="font-medium text-teal-600">@${post.authorName}</span>
+                            <span>${date}</span>
+                            ${deleteButtonHtml}
+                        </div>
+                    </div>
+                `;
+                
+                postContainer.appendChild(postElement);
+            });
+        }
+
+        // --- Emoji Picker Logic ---
+        
+        // Function to toggle the visibility of the emoji picker
+        window.toggleEmojiPicker = function() {
+            emojiPickerContainer.classList.toggle('hidden');
+            if (!emojiPickerContainer.classList.contains('hidden') && emojiPickerContainer.innerHTML === '') {
+                // Render emojis only once when first opened
+                emojiPickerContainer.innerHTML = EMOJI_LIST.map(emoji => `
+                    <span 
+                        class="cursor-pointer text-xl p-1.5 hover:bg-gray-200 rounded-full transition duration-100" 
+                        onclick="insertEmoji('${emoji}')"
+                    >${emoji}</span>
+                `).join('');
+            }
+        };
+
+        // Function to insert the selected emoji into the textarea
+        window.insertEmoji = function(emoji) {
+            const textarea = postTextarea;
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            
+            // Insert emoji at cursor position
+            textarea.value = text.substring(0, start) + emoji + text.substring(end);
+            
+            // Move cursor after the inserted emoji
+            const newCursorPos = start + emoji.length;
+            textarea.selectionStart = newCursorPos;
+            textarea.selectionEnd = newCursorPos;
+            
+            // Focus textarea for immediate typing
+            textarea.focus();
+        };
+
+
+        // --- Custom Modal/Alert Function (Replaces alert()) ---
+
+        function alertModal(message, type = 'info') {
+            const modal = document.getElementById('customAlertModal');
+            const messageEl = document.getElementById('modalMessage');
+            const iconEl = document.getElementById('modalIcon');
+            
+            messageEl.textContent = message;
+            
+            // Set styles based on message type
+            let bgColor, icon, iconColor;
+            if (type === 'success') {
+                bgColor = 'bg-green-500';
+                iconColor = 'bg-green-600';
+                icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>`;
+            } else if (type === 'error') {
+                bgColor = 'bg-red-500';
+                iconColor = 'bg-red-600';
+                icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+            } else { // info/warning
+                bgColor = 'bg-yellow-500';
+                iconColor = 'bg-yellow-600';
+                icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.332 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+            }
+
+            modal.className = `fixed inset-0 z-50 flex items-start justify-center pt-20 transition-opacity duration-300 ${bgColor}`;
+            iconEl.className = `text-white rounded-full p-1.5 ${iconColor}`;
+            iconEl.innerHTML = icon;
+
+            modal.classList.remove('opacity-0', 'pointer-events-none', 'hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-0', 'pointer-events-none', 'hidden');
+            }, 5000); 
+        }
+
+        window.logout = function() {
+            localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+            state.user = null;
+            alertModal("Aap safaltapoorvak Logout ho gaye hain.", "info");
+            state.view = 'signup';
+            updateView();
+        };
+
+    </script>
+</head>
+<body class="bg-gray-100 font-sans">
+    
+    <!-- Custom Alert Modal (Replaces alert()) -->
+    <div id="customAlertModal" class="fixed inset-0 z-50 flex items-start justify-center pt-20 opacity-0 pointer-events-none hidden transition-opacity duration-300">
+        <div class="bg-white rounded-lg shadow-xl p-4 flex items-center space-x-3 max-w-sm w-full">
+            <div id="modalIcon" class="text-white bg-teal-600 rounded-full p-1.5"></div>
+            <p id="modalMessage" class="text-gray-800 text-sm font-semibold"></p>
+        </div>
+    </div>
+
+    <!-- 1. Loading View -->
+                            <!-- NEW: Simple Emoji Picker Container -->
+                            <div id="emojiPickerContainer" class="absolute hidden top-full mt-2 w-full bg-white border border-gray-300 rounded-lg shadow-xl p-3 z-20 flex flex-wrap gap-1">
+                                <!-- Emojis will be injected here on first click -->
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>
